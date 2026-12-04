@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.000 TAP TAP - LIVE overlay</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%; margin: 0; overflow: hidden;
+    background: transparent;
+  }
+  body { font-family: "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif; }
+  #stage {
+    position: relative; width: 1080px; height: 1920px;
+    transform-origin: top left; overflow: hidden; background: transparent;
+  }
+  #heartField { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .heart {
+    position:absolute; left:var(--x); top:var(--y);
+    font-size:var(--size); line-height:1;
+    filter: drop-shadow(0 5px 3px rgba(104,20,35,.28));
+    opacity:0; animation: heartRise var(--duration) cubic-bezier(.15,.65,.25,1) forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes heartRise {
+    0% { opacity:0; transform:translate3d(0,35px,0) scale(.35) rotate(var(--rot)); }
+    12% { opacity:1; }
+    72% { opacity:1; }
+    100% { opacity:0; transform:translate3d(var(--drift),-470px,0) scale(1.12) rotate(calc(var(--rot) + 35deg)); }
+  }
+  #center {
+    position:absolute; left:0; right:0; top:950px; text-align:center;
+    pointer-events:none;
+  }
+  #number {
+    display:inline-block; font-size:178px; line-height:.92; font-weight:1000;
+    letter-spacing:-8px; color:#fff7f8;
+    -webkit-text-stroke: 9px #f04470;
+    paint-order:stroke fill;
+    text-shadow:
+      0 7px 0 #b91f50, 0 13px 0 #8e173d,
+      0 18px 22px rgba(30,0,10,.48),
+      0 0 18px rgba(255,135,174,.85);
+    transform:scaleX(.98);
+  }
+  #counter { font-variant-numeric: tabular-nums; }
+  #tap {
+    margin-top:25px; font-size:49px; font-weight:1000; letter-spacing:9px;
+    color:#fff; -webkit-text-stroke:2px #f48aa8;
+    text-shadow:0 4px 0 #c52e5c, 0 7px 13px rgba(0,0,0,.45);
+  }
+  #hint {
+    position:absolute; left:0; right:0; bottom:35px; text-align:center;
+    color:rgba(255,255,255,.55); font:18px Arial,sans-serif;
+    opacity:0; transition:opacity .3s;
+  }
+  body.showhint #hint { opacity:1; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="heartField"></div>
+  <div id="center">
+    <div id="number">0</div>
+    <div id="tap">TAP TAP</div>
+    <div id="counter" style="margin-top:18px;font:700 28px Arial,sans-serif;color:#fff;text-shadow:0 2px 8px #9b1744">LIKES</div>
+  </div>
+  <div id="hint">Klik of druk op SPATIE om de hartjes te testen</div>
+</div>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const field = document.getElementById('heartField');
+  const numberEl = document.getElementById('number');
+  const counterEl = document.getElementById('counter');
+  const symbols = ['❤️','💗','💕','💖','💓','💘'];
+  const milestones = [1000,2500,5000,10000,25000,50000,100000];
+  let totalLikes = 0;
+  let nextMilestoneIndex = 0;
+  let lastBurst = 0;
+
+  function fit() {
+    const scale = Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `scale(${scale})`;
+    stage.style.position = 'absolute';
+    stage.style.left = `${(innerWidth - 1080*scale)/2}px`;
+    stage.style.top = `${(innerHeight - 1920*scale)/2}px`;
+  }
+  addEventListener('resize', fit); fit();
+
+  function heart(x, y, size, drift, duration, symbol) {
+    const el = document.createElement('span');
+    el.className = 'heart';
+    el.textContent = symbol || symbols[Math.floor(Math.random()*symbols.length)];
+    el.style.setProperty('--x', `${x}px`);
+    el.style.setProperty('--y', `${y}px`);
+    el.style.setProperty('--size', `${size}px`);
+    el.style.setProperty('--drift', `${drift}px`);
+    el.style.setProperty('--duration', `${duration}s`);
+    el.style.setProperty('--rot', `${Math.random()*50-25}deg`);
+    field.appendChild(el);
+    setTimeout(() => el.remove(), duration*1000 + 100);
+  }
+
+  function burst(power=1) {
+    const count = Math.round(34 * power);
+    for (let i=0; i<count; i++) {
+      const x = 170 + Math.random()*740;
+      const y = 870 + Math.random()*330;
+      const size = 25 + Math.random()*48*power;
+      const drift = Math.random()*440 - 220;
+      const duration = 2.3 + Math.random()*2.2;
+      setTimeout(() => heart(x,y,size,drift,duration), Math.random()*650);
+    }
+  }
+
+  function render() {
+    numberEl.textContent = totalLikes.toLocaleString('nl-NL');
+    counterEl.textContent = `${totalLikes.toLocaleString('nl-NL')} / ${milestones[nextMilestoneIndex]?.toLocaleString('nl-NL') || 'MAX'} LIKES`;
+  }
+
+  function addLikes(amount) {
+    const n = Math.max(0, Math.floor(Number(amount) || 0));
+    if (!n) return;
+    const before = totalLikes;
+    totalLikes += n;
+    while (nextMilestoneIndex < milestones.length &&
+           before < milestones[nextMilestoneIndex] &&
+           totalLikes >= milestones[nextMilestoneIndex]) {
+      const milestone = milestones[nextMilestoneIndex];
+      const power = milestone >= 50000 ? 3.2 : milestone >= 25000 ? 2.6 :
+                    milestone >= 10000 ? 2.1 : milestone >= 5000 ? 1.7 :
+                    milestone >= 2500 ? 1.35 : 1;
+      burst(power);
+      nextMilestoneIndex++;
+    }
+    render();
+  }
+
+  function setLikes(value) {
+    const next = Math.max(0, Math.floor(Number(value) || 0));
+    if (next < totalLikes) {
+      totalLikes = next;
+      nextMilestoneIndex = milestones.findIndex(m => m > totalLikes);
+      if (nextMilestoneIndex < 0) nextMilestoneIndex = milestones.length;
+      render();
+    } else addLikes(next - totalLikes);
+  }
+
+  function test() { addLikes(250); }
+  addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); test(); }
+    if (e.key.toLowerCase() === 'r') { totalLikes=0; nextMilestoneIndex=0; render(); }
+  });
+const tikfinitySocket = new WebSocket('ws://localhost:21213/');
+
+tikfinitySocket.addEventListener('message', (event) => {
+    let message;
+
+    try {
+        message = JSON.parse(event.data);
+    } catch {
+        return;
+    }
+
+    if (message.event !== 'like' || !message.data) return;
+
+    const likeCount = Number(message.data.likeCount);
+
+    if (Number.isFinite(likeCount) && likeCount > 0) {
+        addLikes(likeCount);
+    }
+});
+  // Optional local testing from the browser developer console:
+  // window.dispatchEvent(new MessageEvent('message',{data:{type:'tiktok-likes',delta:1000}}))
+  function ambient() {
+    for (let i=0; i<7; i++) {
+      const x = 145 + Math.random()*790;
+      const y = 850 + Math.random()*430;
+      heart(x,y,24+Math.random()*46,Math.random()*280-140,3.0+Math.random()*2.0);
+    }
+  }
+  ambient();
+  setInterval(ambient, 850);
+  render();
+  document.body.classList.add('showhint');
+  setTimeout(() => document.body.classList.remove('showhint'), 7000);
+})();
+</script>
+</body>
+</html>
