@@ -6,9 +6,7 @@
   <title>TAP TAP Heart Milestones</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -18,10 +16,6 @@
       overflow: hidden;
       background: transparent;
       font-family: Arial, sans-serif;
-    }
-
-    body {
-      position: relative;
     }
 
     #stage {
@@ -51,22 +45,20 @@
       line-height: 1;
       pointer-events: none;
       animation: heartFly var(--duration) ease-out forwards;
-      filter: drop-shadow(0 0 12px rgba(255, 190, 60, .8));
+      filter: drop-shadow(0 0 12px rgba(255,190,60,.8));
       will-change: transform, opacity;
     }
 
     @keyframes heartFly {
       0% {
         opacity: 0;
-        transform: translate(0, 0) scale(.3) rotate(0deg);
+        transform: translate(0,0) scale(.3);
       }
-      12% {
-        opacity: 1;
-      }
+      12% { opacity: 1; }
       100% {
         opacity: 0;
         transform:
-          translate(var(--drift), -850px)
+          translate(var(--drift),-850px)
           scale(1.3)
           rotate(var(--rot));
       }
@@ -117,55 +109,6 @@
       text-shadow: 0 3px 8px #000;
     }
 
-    #hint {
-      position: absolute;
-      bottom: 230px;
-      width: 100%;
-      text-align: center;
-      font-size: 28px;
-      color: white;
-      text-shadow: 0 2px 8px #000;
-      z-index: 20;
-      pointer-events: none;
-    }
-
-    #testButton {
-      position: absolute;
-      left: 35px;
-      bottom: 45px;
-      z-index: 100;
-      padding: 22px 34px;
-      border: 4px solid white;
-      border-radius: 22px;
-      background: #ff2692;
-      color: white;
-      font-size: 30px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 0 22px rgba(255,38,146,.8);
-      pointer-events: auto;
-    }
-
-    #testButton:active {
-      transform: scale(.94);
-    }
-
-    #resetButton {
-      position: absolute;
-      right: 35px;
-      bottom: 45px;
-      z-index: 100;
-      padding: 18px 25px;
-      border: 3px solid white;
-      border-radius: 18px;
-      background: #9b1727;
-      color: white;
-      font-size: 24px;
-      font-weight: bold;
-      cursor: pointer;
-      pointer-events: auto;
-    }
-
     body.milestone #number {
       animation: numberPop .7s ease-in-out 2;
     }
@@ -179,7 +122,6 @@
 
 <body>
   <div id="stage">
-
     <div id="heartField"></div>
 
     <div id="center">
@@ -187,19 +129,6 @@
       <div id="number">0</div>
       <div id="counter">LIKES</div>
     </div>
-
-    <div id="hint">
-      Tik op het scherm of gebruik de testknop
-    </div>
-
-    <button id="testButton" type="button">
-      ❤️ TEST HARTJES
-    </button>
-
-    <button id="resetButton" type="button">
-      RESET
-    </button>
-
   </div>
 
   <script>
@@ -209,23 +138,11 @@
       const stage = document.getElementById('stage');
       const field = document.getElementById('heartField');
       const numberEl = document.getElementById('number');
-      const counterEl = document.getElementById('counter');
-      const testButton = document.getElementById('testButton');
-      const resetButton = document.getElementById('resetButton');
 
       const milestones = [
-        1000,
-        2500,
-        5000,
-        10000,
-        25000,
-        50000,
-        100000,
-        150000,
-        200000,
-        250000,
-        500000,
-        1000000
+        1000, 2500, 5000, 10000,
+        25000, 50000, 100000, 150000,
+        200000, 250000, 500000, 1000000
       ];
 
       const symbols = [
@@ -259,13 +176,10 @@
       function updateCounter() {
         numberEl.textContent =
           totalLikes.toLocaleString('nl-NL');
-
-        counterEl.textContent = 'LIKES';
       }
 
       function showMilestone() {
         document.body.classList.add('milestone');
-
         clearTimeout(milestoneTimer);
 
         milestoneTimer = setTimeout(() => {
@@ -277,7 +191,6 @@
         const el = document.createElement('span');
 
         el.className = 'heart';
-
         el.textContent =
           symbols[Math.floor(Math.random() * symbols.length)];
 
@@ -293,17 +206,13 @@
 
         field.appendChild(el);
 
-        setTimeout(() => {
-          el.remove();
-        }, duration * 1000 + 300);
+        setTimeout(() => el.remove(), duration * 1000 + 300);
       }
 
       function burst(power = 1) {
         showMilestone();
 
-        const countPerWave = Math.round(
-          42 * Math.sqrt(power)
-        );
+        const countPerWave = Math.round(42 * Math.sqrt(power));
 
         const waves =
           power >= 18 ? 5 :
@@ -314,13 +223,13 @@
         for (let wave = 0; wave < waves; wave++) {
           setTimeout(() => {
             for (let i = 0; i < countPerWave; i++) {
-              const x = 80 + Math.random() * 920;
-              const y = 850 + Math.random() * 450;
-              const size = 28 + Math.random() * 65;
-              const drift = Math.random() * 500 - 250;
-              const duration = 2.8 + Math.random() * 2.5;
-
-              createHeart(x, y, size, drift, duration);
+              createHeart(
+                80 + Math.random() * 920,
+                850 + Math.random() * 450,
+                28 + Math.random() * 65,
+                Math.random() * 500 - 250,
+                2.8 + Math.random() * 2.5
+              );
             }
           }, wave * 220);
         }
@@ -339,9 +248,7 @@
       function addLikes(amount) {
         const likes = Number(amount);
 
-        if (!Number.isFinite(likes) || likes <= 0) {
-          return;
-        }
+        if (!Number.isFinite(likes) || likes <= 0) return;
 
         const previousLikes = totalLikes;
         totalLikes += Math.floor(likes);
@@ -356,59 +263,16 @@
           const milestone = milestones[nextMilestoneIndex];
 
           burst(powerForMilestone(milestone));
-
           nextMilestoneIndex++;
         }
       }
 
-      function test() {
-        if (nextMilestoneIndex >= milestones.length) {
-          totalLikes = 0;
-          nextMilestoneIndex = 0;
-          updateCounter();
-        }
-
-        const next = milestones[nextMilestoneIndex];
-
-        if (next) {
-          addLikes(next - totalLikes);
-        }
-      }
-
-      function reset() {
-        totalLikes = 0;
-        nextMilestoneIndex = 0;
-
-        field.innerHTML = '';
-
-        document.body.classList.remove('milestone');
-        clearTimeout(milestoneTimer);
-
-        updateCounter();
-      }
-
-      testButton.addEventListener('click', test);
-      resetButton.addEventListener('click', reset);
-
-      window.addEventListener('keydown', (event) => {
-        if (
-          event.code === 'Space' &&
-          !event.repeat
-        ) {
-          event.preventDefault();
-          test();
-        }
-
-        if (event.key.toLowerCase() === 'r') {
-          reset();
-        }
-      });
-
-      // TikFinity verbinding
       function connectTikFinity() {
-        if (socket &&
-            (socket.readyState === WebSocket.OPEN ||
-             socket.readyState === WebSocket.CONNECTING)) {
+        if (
+          socket &&
+          (socket.readyState === WebSocket.OPEN ||
+           socket.readyState === WebSocket.CONNECTING)
+        ) {
           return;
         }
 
@@ -416,7 +280,7 @@
           socket = new WebSocket('ws://localhost:21213/');
 
           socket.addEventListener('open', () => {
-            console.log('TikFinity verbonden');
+            console.log('TikFinity WebSocket verbonden');
             reconnectDelay = 2000;
           });
 
@@ -424,9 +288,7 @@
             try {
               const message = JSON.parse(event.data);
 
-              if (message.event !== 'like') {
-                return;
-              }
+              if (message.event !== 'like') return;
 
               const data = message.data || {};
 
@@ -447,11 +309,12 @@
               }
 
             } catch (error) {
-              console.warn('TikFinity bericht kon niet gelezen worden:', error);
+              console.warn('TikFinity bericht niet leesbaar:', error);
             }
           });
 
           socket.addEventListener('close', scheduleReconnect);
+
           socket.addEventListener('error', () => {
             try {
               socket.close();
@@ -467,30 +330,20 @@
       }
 
       function scheduleReconnect() {
-        if (reconnectTimer !== null) {
-          return;
-        }
+        if (reconnectTimer !== null) return;
 
         reconnectTimer = setTimeout(() => {
           reconnectTimer = null;
           connectTikFinity();
         }, reconnectDelay);
 
-        reconnectDelay = Math.min(
-          reconnectDelay * 1.5,
-          15000
-        );
+        reconnectDelay = Math.min(reconnectDelay * 1.5, 15000);
       }
 
       updateCounter();
       connectTikFinity();
 
-      // Ook beschikbaar voor de testknop indien nodig
-      window.testMilestone = test;
-      window.resetMilestones = reset;
-
     })();
   </script>
 </body>
 </html>
-
