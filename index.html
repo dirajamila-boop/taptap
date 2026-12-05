@@ -174,7 +174,7 @@
     const next = milestones[nextMilestoneIndex];
     if (next) addLikes(next - totalLikes);
   }
-
+window.testMilestone = test;
   addEventListener('keydown', e => {
     if (e.code === 'Space') { e.preventDefault(); test(); }
     if (e.key.toLowerCase() === 'r') {
